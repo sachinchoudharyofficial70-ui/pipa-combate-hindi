@@ -1,4 +1,6 @@
-# 🪁 पतंग कॉम्बैट (Pipa Combate Hindi)
+# 🪁 Kai Po Che 2027 — पतंग कॉम्बैट
+
+Play live: https://kaipoche2027.vercel.app/
 
 A browser-based kite-fighting (*patang bazi* / *pech*) game inspired by **Pipa Combate**, featuring **Hindi UI, Hindi commentary/speech bubbles, and optional Hindi voice dialogues**.
 
