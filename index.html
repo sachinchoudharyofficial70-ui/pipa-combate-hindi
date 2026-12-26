@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>पतंग कॉम्बैट (Pipa Combate Hindi) — पेंच बाज़ी</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="stat-pill score-pill">
+          <span class="label">अंक (Score)</span>
+          <span id="scoreVal" class="value">0</span>
+        </div>
+        <div class="stat-pill cuts-pill">
+          <span class="label">काटीं (Cuts)</span>
+          <span id="cutsVal" class="value">0</span>
+        </div>
+        <div class="stat-pill loot-pill">
+          <span class="label">लूटीं (Caught)</span>
+          <span id="lootVal" class="value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="dialogue-banner" class="dialogue-banner hidden">
+          <span id="dialogue-speaker" class="speaker">उस्ताद:</span>
+          <span id="dialogue-text" class="text">तैयार हो जाओ, पेंच लड़ाने का वक़्त आ गया!</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-pill wind-pill" title="हवा की दिशा और रफ़्तार">
+          <span class="label">हवा (Wind)</span>
+          <div class="wind-indicator">
+            <span id="windArrow" class="wind-arrow">➔</span>
+            <span id="windSpeed" class="value">12 km/h</span>
+          </div>
+        </div>
+        <div class="stat-pill lives-pill">
+          <span class="label">पतंगें</span>
+          <span id="livesVal" class="value">🪁🪁🪁</span>
+        </div>
+        <button id="muteBtn" class="icon-btn" title="आवाज़ बंद/चालू">🔊</button>
+        <button id="pauseBtn" class="icon-btn" title="रोकें / मेनू">⏸️</button>
+      </div>
+    </header>
+
+    <!-- Tension Meter (Left Side) -->
+    <div id="tension-panel" class="tension-panel hidden">
+      <div class="tension-label">डोर तनाव</div>
+      <div class="tension-bar-bg">
+        <div id="tensionFill" class="tension-bar-fill"></div>
+      </div>
+      <div id="tensionStatus" class="tension-status">सामान्य</div>
+    </div>
+
+    <!-- Line Length Meter (Right Side) -->
+    <div id="line-panel" class="line-panel hidden">
+      <div class="tension-label">डोर लंबाई</div>
+      <div class="tension-bar-bg">
+        <div id="lineFill" class="line-bar-fill"></div>
+      </div>
+      <div id="lineStatus" class="tension-status">60m</div>
+    </div>
+
+    <!-- On-screen Controls (for Touch & Mouse, plus Keyboard hint) -->
+    <div id="controls-overlay" class="controls-overlay hidden">
+      <div class="steer-pad">
+        <button id="btnLeft" class="ctrl-btn steer-btn" aria-label="बाएँ">◀</button>
+        <div class="steer-vertical">
+          <button id="btnUp" class="ctrl-btn steer-btn" aria-label="ऊपर">▲</button>
+          <button id="btnDown" class="ctrl-btn steer-btn" aria-label="नीचे">▼</button>
+        </div>
+        <button id="btnRight" class="ctrl-btn steer-btn" aria-label="दाएँ">▶</button>
+      </div>
+
+      <div class="kb-hint">
+        <span>🎮 <b>WASD / Arrows</b>: दिशा</span>
+        <span>⚡ <b>Space / W</b>: खींच (Pull)</span>
+        <span>🌬️ <b>Shift / S</b>: ढील (Release)</span>
+      </div>
+
+      <div class="action-pad">
+        <button id="btnDheel" class="ctrl-btn action-btn dheel-btn">
+          <span class="btn-title">ढील दे</span>
+          <span class="btn-sub">(Release)</span>
+        </button>
+        <button id="btnKhich" class="ctrl-btn action-btn khich-btn">
+          <span class="btn-title">खींच!</span>
+          <span class="btn-sub">(Pull / Cut)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Start / Lobby Modal -->
+    <div id="start-screen" class="modal-overlay">
+      <div class="modal-card lobby-card">
+        <div class="badge">मकर संक्रांति स्पेशल • हिंदी एडिशन</div>
+        <h1>🪁 पतंग कॉम्बैट <span class="subtitle">Pipa Combate Hindi</span></h1>
+        <p class="tagline">आसमान में पेंच लड़ाओ, दुश्मन की डोर काटो, और कटी पतंग लूटो!</p>
+
+        <div class="setup-grid">
+          <div class="setup-section">
+            <h3>1. अपनी पतंग चुनें (Kite)</h3>
+            <div id="kiteSelector" class="option-grid"></div>
+          </div>
+
+          <div class="setup-section">
+            <h3>2. मांझा चुनें (Manjha)</h3>
+            <div id="manjhaSelector" class="option-grid"></div>
+          </div>
+        </div>
+
+        <div class="setup-section mode-section">
+          <h3>3. मैदान और मुश्किल (Arena)</h3>
+          <div id="modeSelector" class="mode-grid"></div>
+        </div>
+
+        <div class="lobby-actions">
+          <label class="voice-toggle">
+            <input type="checkbox" id="voiceEnabled" checked />
+            <span>🗣️ हिंदी आवाज़ डायलॉग चालू रखें (Hindi Voice)</span>
+          </label>
+          <button id="startBtn" class="primary-btn">
+            <span>छत पर चलो — खेल शुरू करें! 🚀</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause / Game Over Modal -->
+    <div id="gameover-screen" class="modal-overlay hidden">
+      <div class="modal-card result-card">
+        <h2 id="resultTitle">खेल समाप्त!</h2>
+        <p id="resultDialogue" class="result-quote">"अरे यार, आज हवा साथ नहीं दे रही थी!"</p>
+
+        <div class="result-stats">
+          <div class="res-box">
+            <span class="res-num" id="finalScore">0</span>
+            <span class="res-lbl">कुल अंक</span>
+          </div>
+          <div class="res-box">
+            <span class="res-num" id="finalCuts">0</span>
+            <span class="res-lbl">पतंगें काटीं</span>
+          </div>
+          <div class="res-box">
+            <span class="res-num" id="finalLoot">0</span>
+            <span class="res-lbl">पतंगें लूटीं</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="restartBtn" class="primary-btn">फिर से पेंच लड़ाओ 🔄</button>
+          <button id="menuBtn" class="secondary-btn">मुख्य मेनू 🏠</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
